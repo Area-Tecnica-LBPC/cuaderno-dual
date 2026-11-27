@@ -1,7 +1,7 @@
 // Configuración de la app. Edita solo este archivo.
 window.APP_CONFIG = {
   // URL de tu implementación de Apps Script (la que termina en /exec)
-  API_URL: 'https://script.google.com/macros/s/AKfycbwPaN36Bvsj-ylqCa6hQkItaar1Fy8Eo7fqwJkr9TmtYImdup7tR655cTam0NpVwhxoHQ/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbxDb1DDZpqvDBijZpN2b2ulLtP0mwFY-x0wQa-AFsdqj_tBcN1HTpVT_eFKnGYiH-rP/exec',
 
   // Opcional: URL de la página web de consulta de porcentajes (se muestra un enlace al profesor)
   CONSULTA_URL: '',
