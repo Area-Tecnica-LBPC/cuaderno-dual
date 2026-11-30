@@ -115,3 +115,7 @@ input[disabled] { background: rgba(128,128,128,.12); }
 #toast.on { opacity: 1; }
 #toast.mal { background: var(--bad); }
 .cargando { text-align: center; padding: 40px 0; color: var(--mut); }
+
+.btnfila{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btnfila .btn{flex:1 1 140px;text-align:center}
+.card.push{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.92rem}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://fcm.googleapis.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <title>Cuadernos Duales</title>
 <meta name="theme-color" content="#1f3a8a">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,6 +21,9 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Esta aplicación necesita JavaScript.</noscript>
 <script src="config.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-messaging-compat.js"></script>
+<script src="push.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

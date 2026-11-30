@@ -69,6 +69,7 @@ async function entrar(rut, recordar) {
   S.periodo = r.periodo || '';
   try { if (recordar) localStorage.setItem('dual:rut', rut); } catch (e) {}
   if (r.rol === 'SUPER') { await cargarBandeja(); setView('bandeja'); } else { setView('home'); }
+  if (window.Push) Push.sincronizar(api);
 }
 
 function salir() {
@@ -129,7 +130,7 @@ function vistaHome() {
   const u = S.user;
   const pend = pendientesDe(u.semanas);
   const hechas = u.semanas.filter(s => pend.indexOf(s) < 0);
-  let h = topbar('Mis cuadernos') + '<div class="wrap">';
+  let h = topbar('Mis cuadernos') + '<div class="wrap"><div id="pushCard"></div>';
   h += '<div class="card"><b>' + esc(u.nombre) + '</b><div class="mut">' + esc(u.curso) + '</div>' +
     '<div class="peq" style="margin-top:6px">Empresa: <b>' + esc(u.empresa || '—') + '</b><br>Maestro guía: <b>' + esc(u.maestro || '—') + '</b></div>' +
     (!u.empresa || !u.maestro ? '<div class="peq mut" style="margin-top:6px">Si falta algún dato, avísale a tu profesor para que lo complete.</div>' : '') + '</div>';
@@ -161,7 +162,8 @@ function diasEditorHtml() {
     '<div class="dia"><h4>DÍA ' + (i + 1) + '</h4>' +
     '<textarea class="solo" data-dia="' + i + '" rows="5" maxlength="3000" placeholder="¿Qué actividades realizaste este día?">' + esc(d.texto) + '</textarea>' +
     '<div class="fotos" id="fotos-' + i + '">' + fotosHtml(i, true) + '</div>' +
-    '<label class="btn sec">📷 Agregar fotos<input class="oculto" type="file" accept="image/*" multiple data-foto="' + i + '"></label></div>').join('');
+    '<div class="btnfila"><label class="btn sec">📷 Tomar foto<input class="oculto" type="file" accept="image/*" capture="environment" data-foto="' + i + '" data-camara="1"></label>' +
+    '<label class="btn sec">🖼 Elegir de la galería<input class="oculto" type="file" accept="image/*" multiple data-foto="' + i + '"></label></div></div>').join('');
 }
 
 function vistaEditor() {
@@ -277,7 +279,7 @@ function vistaBandeja() {
   const cuenta = e => f.filter(x => x.estado === e).length;
   const tabs = [['ENVIADO', 'Por revisar (' + cuenta('ENVIADO') + ')'], ['DEVUELTO', 'Devueltos (' + cuenta('DEVUELTO') + ')'], ['APROBADO', 'Aprobados (' + cuenta('APROBADO') + ')'], ['TODOS', 'Todos']];
   return topbar('Revisión de cuadernos') + '<div class="wrap">' +
-    '<div class="seg" id="seg">' + tabs.map(t => '<button data-a="filtro" data-f="' + t[0] + '" aria-pressed="' + (S.filtro === t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>' +
+    '<div id="pushCard"></div><div class="seg" id="seg">' + tabs.map(t => '<button data-a="filtro" data-f="' + t[0] + '" aria-pressed="' + (S.filtro === t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>' +
     '<input id="q" class="solo" type="search" placeholder="Buscar alumno o curso" value="' + esc(S.q) + '" autocomplete="off">' +
     '<div id="lista"></div>' +
     (CFG.CONSULTA_URL ? '<p class="peq" style="margin-top:20px"><a href="' + esc(CFG.CONSULTA_URL) + '" target="_blank" rel="noopener">Ver porcentajes y notas (página web)</a></p>' : '') + '</div>';
@@ -431,6 +433,23 @@ function render() {
   if (['editor', 'informe', 'revision', 'maestro'].indexOf(S.view) >= 0) cargarMiniaturas();
   if (S.view === 'maestro') initFirma();
   if (S.view === 'informe') cargarEnlace();
+  if (S.view === 'home' || S.view === 'bandeja') pintarPush();
+}
+
+/* ---------------- avisos (push) ---------------- */
+
+function pintarPush() {
+  const el = $('pushCard');
+  if (!el || !window.Push) return;
+  const e = Push.estado();
+  if (e === 'oculto') { el.innerHTML = ''; return; }
+  const quien = S.user && S.user.rol === 'SUPER' ? 'cuando llegue un cuaderno para revisar' : 'cuando tu profesor apruebe o devuelva un cuaderno';
+  let h = '<div class="card push">';
+  if (e === 'activo') h += '<div>🔔 Avisos activados en este teléfono.</div><button class="btn sec" data-a="pushOff">Desactivar</button>';
+  else if (e === 'bloqueado') h += '<div>🔕 Los avisos están bloqueados. Actívalos en los ajustes del navegador o de la app para este sitio.</div>';
+  else if (e === 'instalar') h += '<div>🔔 Para recibir avisos en iPhone, primero instala la app: Compartir → "Agregar a pantalla de inicio".</div>';
+  else h += '<div>🔔 Recibe un aviso ' + quien + '.</div><button class="btn" data-a="pushOn">Activar avisos</button>';
+  el.innerHTML = h + '</div>';
 }
 
 /* ---------------- fotos ---------------- */
@@ -679,6 +698,12 @@ async function onClick(e) {
       toast(ok ? 'Borrador guardado ✓' : 'No se pudo guardar. Revisa tu conexión.', !ok);
       return;
     }
+    case 'pushOn':
+      t.disabled = true;
+      try { await Push.activar(api); toast('Avisos activados ✓'); } catch (err) { toast(err.message, true); }
+      return pintarPush();
+    case 'pushOff':
+      await Push.desactivar(api); toast('Avisos desactivados.'); return pintarPush();
     case 'enviar': return enviar();
     case 'addDia':
       S.cuad.datos.dias.push({ texto: '', imgs: [] });
@@ -791,6 +816,17 @@ try { rutGuardado = localStorage.getItem('dual:rut') || ''; } catch (e) {}
 if (rutGuardado && !M.token) {
   app.innerHTML = '<div class="cargando">Entrando…</div>';
   entrar(rutGuardado, true).catch(() => { render(); });
+}
+
+// Al tocar un aviso con la app abierta, el service worker pide refrescar la lista
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', async ev => {
+    if (!ev.data || ev.data.tipo !== 'aviso' || !S.user) return;
+    try {
+      if (S.view === 'bandeja') { await cargarBandeja(); render(); }
+      else if (S.view === 'home') { await recargarHome(); render(); }
+    } catch (e) {}
+  });
 }
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
