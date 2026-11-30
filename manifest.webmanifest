@@ -1,4 +1,5 @@
 {
+  "id": "cl.liceocaupolican.cuadernodual",
   "name": "Cuadernos Duales",
   "short_name": "Cuaderno Dual",
   "description": "Cuaderno dual semanal del Liceo Bicentenario Politécnico Caupolicán",
@@ -10,8 +11,63 @@
   "background_color": "#f4f6fb",
   "theme_color": "#1f3a8a",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "education"
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/1-ingreso.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ingreso con el RUT"
+    },
+    {
+      "src": "screenshots/2-mis-cuadernos.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Lista de cuadernos por semana"
+    },
+    {
+      "src": "screenshots/3-completar-cuaderno.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Completar el cuaderno dual"
+    },
+    {
+      "src": "screenshots/4-informe-y-visto-bueno.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Informe y enlace para el maestro guía"
+    },
+    {
+      "src": "screenshots/5-revision-del-profesor.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Revisión del profesor"
+    }
   ]
 }
