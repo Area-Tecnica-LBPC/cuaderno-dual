@@ -1,6 +1,6 @@
 // Service worker: guarda los archivos de la app para que abra rápido y sin conexión.
 // Las llamadas al servidor (Apps Script) nunca se guardan.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'cuaderno-dual-' + VERSION;
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'push.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-messaging-compat.js', 'manifest.webmanifest',
   'logo_liceo.png', 'logo_bicentenario.png', 'icons/icon-192.png', 'icons/icon-512.png'];
