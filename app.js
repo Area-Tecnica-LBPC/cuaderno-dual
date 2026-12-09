@@ -166,6 +166,17 @@ function diasEditorHtml() {
     '<label class="btn sec">🖼 Elegir de la galería<input class="oculto" type="file" accept="image/*" multiple data-foto="' + i + '"></label></div></div>').join('');
 }
 
+function camposEditorHtml(c, campos) {
+  const d = c.datos;
+  return campos.map(f => {
+    if (f.tipo === 'maestro') return '<label class="campo">' + esc(f.label) + '<input disabled value="' + esc(c.maestro) + '"></label>';
+    const et = f.label ? esc(f.label) : '<span class="oculto-et">' + esc(c.formato.cierre.titulo) + '</span>';
+    return f.tipo === 'caja'
+      ? '<label class="campo">' + et + '<textarea data-f="' + f.k + '" rows="' + (f.label ? 4 : 6) + '" maxlength="3000">' + esc(d[f.k]) + '</textarea></label>'
+      : '<label class="campo">' + et + '<input data-f="' + f.k + '" maxlength="200" value="' + esc(d[f.k]) + '"></label>';
+  }).join('');
+}
+
 function vistaEditor() {
   const c = S.cuad, d = c.datos;
   let h = topbar('Semana ' + c.numero + ' · ' + c.etiqueta, true) + '<div class="wrap">';
@@ -173,15 +184,11 @@ function vistaEditor() {
   h += '<div class="card"><div class="mut peq">' + esc(c.alumno) + ' · ' + esc(c.curso) + (d.diasTexto ? ' · Días ' + esc(d.diasTexto) : '') + '</div>' +
     '<div class="dos"><label class="campo">Desde el día<input data-f="desde" maxlength="40" value="' + esc(d.desde) + '"></label>' +
     '<label class="campo">Hasta el día<input data-f="hasta" maxlength="40" value="' + esc(d.hasta) + '"></label></div>' +
-    '<label class="campo">Módulo que trabajamos durante la semana<input data-f="modulo" maxlength="200" value="' + esc(d.modulo) + '"></label>' +
-    '<label class="campo">Maestro guía<input disabled value="' + esc(c.maestro) + '"></label>' +
-    '<label class="campo">Sección de la empresa donde trabajé esta semana<input data-f="seccion" maxlength="200" value="' + esc(d.seccion) + '"></label></div>';
+    camposEditorHtml(c, c.formato.campos) + '</div>';
   h += '<h3>Descripción de actividades realizadas cada día</h3><p class="mut peq">Puedes completar un día cada vez: todo se junta en el informe final. Se guarda solo.</p>' +
     '<div id="dias">' + diasEditorHtml() + '</div>' +
     (d.dias.length < c.limites.maxDias ? '<button class="btn sec block" data-a="addDia">+ Agregar otro día</button>' : '');
-  h += '<h3>Autoevaluación del trabajo realizado</h3><div class="card">' +
-    '<label class="campo">Aspectos destacados<textarea data-f="destacados" rows="4" maxlength="3000">' + esc(d.destacados) + '</textarea></label>' +
-    '<label class="campo">Aspectos al debe<textarea data-f="aldebe" rows="4" maxlength="3000">' + esc(d.aldebe) + '</textarea></label></div></div>';
+  h += '<h3>' + esc(c.formato.cierre.titulo) + '</h3><div class="card">' + camposEditorHtml(c, c.formato.cierre.campos) + '</div></div>';
   h += '<div class="barra"><div class="in"><span class="estado" id="gstate">' + (S.dirty ? 'Cambios sin guardar' : '') + '</span>' +
     '<button class="btn sec" data-a="guardar">Guardar</button><button class="btn" data-a="enviar" id="btnEnviar">Enviar</button></div></div>';
   return h;
@@ -208,12 +215,10 @@ function informeHtml(c) {
     '<table><tr><th class="g lbl">Estudiante:</th><td>' + esc(c.alumno) + '</td></tr>' +
     '<tr><th class="g lbl">Especialidad:</th><td>' + esc(c.especialidad) + '</td></tr><tr><th class="g lbl">Empresa:</th><td>' + esc(c.empresa) + '</td></tr></table>' +
     '<table><tr><td><b>Semana N°:</b> ' + esc(('0' + c.numero).slice(-2)) + '</td><td><b>Desde el día:</b> ' + esc(d.desde) + '</td><td><b>Hasta el día:</b> ' + esc(d.hasta) + '</td></tr>' +
-    '<tr><td colspan="3"><b>Módulo que trabajamos durante la semana:</b> ' + esc(d.modulo) + '</td></tr>' +
-    '<tr><td colspan="3"><b>Maestro guía:</b> ' + esc(c.maestro) + '</td></tr>' +
-    '<tr><td colspan="3"><b>Sección de la empresa donde trabajé esta semana:</b> ' + esc(d.seccion) + '</td></tr></table>' +
+    c.formato.campos.map(f => '<tr><td colspan="3"' + (f.tipo === 'caja' ? ' class="caja"' : '') + '><b>' + esc(f.label) + (/[?:]$/.test(f.label) ? '' : ':') + '</b> ' + esc(f.tipo === 'maestro' ? c.maestro : d[f.k]) + '</td></tr>').join('') + '</table>' +
     '<table><tr><th class="g" colspan="2">Descripción de actividades realizadas cada día</th></tr>' + dias + '</table>' +
-    '<table><tr><th class="g">Autoevaluación del trabajo realizado</th></tr>' +
-    '<tr><td><b>Aspectos destacados:</b> ' + esc(d.destacados) + '</td></tr><tr><td><b>Aspectos al debe:</b> ' + esc(d.aldebe) + '</td></tr></table>' + vistoHtml(c) + '</div>';
+    '<table><tr><th class="g">' + esc(c.formato.cierre.titulo) + '</th></tr>' +
+    c.formato.cierre.campos.map(f => '<tr><td class="caja">' + (f.label ? '<b>' + esc(f.label) + (/[?:]$/.test(f.label) ? '' : ':') + '</b> ' : '') + esc(d[f.k]) + '</td></tr>').join('') + '</table>' + vistoHtml(c) + '</div>';
 }
 
 function vistaInforme() {
@@ -541,10 +546,16 @@ function agregarFotos(dia, archivos) {
 
 /* ---------------- guardado ---------------- */
 
+function camposFormato() {
+  const f = S.cuad.formato;
+  return f.campos.concat(f.cierre.campos).filter(x => x.k).map(x => x.k);
+}
+
 function datosEnvio() {
   const d = S.cuad.datos;
-  return { modulo: d.modulo, seccion: d.seccion, desde: d.desde, hasta: d.hasta, destacados: d.destacados, aldebe: d.aldebe,
-    dias: d.dias.map(x => ({ texto: x.texto })) };
+  const o = { desde: d.desde, hasta: d.hasta, dias: d.dias.map(x => ({ texto: x.texto })) };
+  camposFormato().forEach(k => { o[k] = d[k]; });
+  return o;
 }
 
 function claveLocal() { return 'dual:b:' + hash(S.rut) + ':' + S.cuad.key; }
@@ -559,7 +570,7 @@ function recuperarLocal() {
     const l = JSON.parse(raw);
     if (l.base !== S.cuad.actualizado) { borrarLocal(); return; }
     const d = S.cuad.datos;
-    ['modulo', 'seccion', 'desde', 'hasta', 'destacados', 'aldebe'].forEach(k => { if (typeof l.datos[k] === 'string') d[k] = l.datos[k]; });
+    ['desde', 'hasta'].concat(camposFormato()).forEach(k => { if (typeof l.datos[k] === 'string') d[k] = l.datos[k]; });
     l.datos.dias.forEach((x, i) => {
       if (!d.dias[i] && d.dias.length < S.cuad.limites.maxDias) d.dias.push({ texto: '', imgs: [] });
       if (d.dias[i]) d.dias[i].texto = x.texto;
